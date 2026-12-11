@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Anas Jayed — Student in CMI L2 Informatique at Université de Strasbourg, interested in engineering, robotics and AI.">
     <title>Anas Jayed</title>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #0a0a0a;
             --fg: #f0ede6;
-            --muted: #555;
+            --muted: #8c8a84;
             --accent: #c8ff00;
             --accent2: #ff6b35;
-            --border: rgba(240,237,230,0.08);
+            --border: rgba(240,237,230,0.09);
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,6 +29,8 @@
             cursor: none;
         }
 
+        a, button { cursor: none; }
+
         /* CUSTOM CURSOR */
         .cursor {
             width: 10px;
@@ -38,8 +41,9 @@
             pointer-events: none;
             z-index: 9999;
             transform: translate(-50%, -50%);
-            transition: transform 0.1s, width 0.2s, height 0.2s;
+            transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
             mix-blend-mode: difference;
+            opacity: 0;
         }
 
         .cursor-ring {
@@ -51,9 +55,14 @@
             pointer-events: none;
             z-index: 9998;
             transform: translate(-50%, -50%);
-            transition: all 0.15s ease;
+            transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
             mix-blend-mode: difference;
+            opacity: 0;
         }
+
+        .cursor.active, .cursor-ring.active { opacity: 1; }
+        .cursor.hovering { width: 6px; height: 6px; }
+        .cursor-ring.hovering { width: 52px; height: 52px; }
 
         /* NOISE OVERLAY */
         body::before {
@@ -92,6 +101,7 @@
             font-size: 14px;
             color: var(--accent);
             letter-spacing: 0.1em;
+            text-decoration: none;
         }
 
         .nav-links {
@@ -168,12 +178,13 @@
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
+            gap: 24px;
             opacity: 0;
             animation: fadeUp 0.8s 0.5s ease forwards;
         }
 
         .hero-desc {
-            max-width: 360px;
+            max-width: 420px;
             font-size: 15px;
             line-height: 1.7;
             color: var(--muted);
@@ -327,9 +338,9 @@
             overflow: hidden;
             text-decoration: none;
             color: inherit;
-            display: block;
-            transition: background 0.3s;
-            group: true;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s, border-color 0.3s;
         }
 
         .project-card::before {
@@ -339,25 +350,50 @@
             background: linear-gradient(135deg, rgba(200,255,0,0.04), transparent);
             opacity: 0;
             transition: opacity 0.3s;
+            pointer-events: none;
         }
 
         .project-card:hover::before { opacity: 1; }
-        .project-card:hover { background: rgba(240,237,230,0.04); }
+        .project-card:hover {
+            background: rgba(240,237,230,0.04);
+            border-color: rgba(240,237,230,0.16);
+        }
 
         .project-card.featured {
             grid-column: span 2;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.25fr 0.75fr;
             gap: 48px;
             align-items: center;
         }
+
+        .project-ghost {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .project-ghost span {
+            font-family: 'Syne Mono', monospace;
+            font-size: clamp(44px, 5.5vw, 76px);
+            color: var(--accent);
+            opacity: 0.14;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1;
+            transition: opacity 0.3s;
+        }
+
+        .project-card:hover .project-ghost span { opacity: 0.24; }
 
         .project-num {
             font-family: 'Syne Mono', monospace;
             font-size: 11px;
             color: var(--muted);
             letter-spacing: 0.15em;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .project-name {
@@ -372,7 +408,7 @@
             font-size: 14px;
             line-height: 1.7;
             color: var(--muted);
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .project-tags {
@@ -395,6 +431,29 @@
             border-color: var(--accent);
             color: var(--accent);
         }
+
+        .project-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .project-link {
+            font-family: 'Syne Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--fg);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .project-link:hover { color: var(--accent); }
+        .project-link.primary { color: var(--accent); }
+        .project-link.primary:hover { color: var(--fg); }
 
         .project-arrow {
             position: absolute;
@@ -497,17 +556,26 @@
             transform: translateY(0);
         }
 
+        /* TOUCH / COARSE POINTER */
+        @media (hover: none), (pointer: coarse) {
+            body, a, button { cursor: auto; }
+            .cursor, .cursor-ring { display: none; }
+        }
+
         /* MOBILE */
         @media (max-width: 768px) {
             nav { padding: 20px 24px; }
-            .nav-links { display: none; }
+            .nav-links { gap: 18px; }
+            .nav-links a { font-size: 11px; letter-spacing: 0.1em; }
             .hero { padding: 0 24px 60px; }
             .hero-bg-text { display: none; }
             .divider { padding: 0 24px; }
             .about { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
             .projects { padding: 60px 24px 80px; }
             .projects-grid { grid-template-columns: 1fr; }
-            .project-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+            .project-card { padding: 36px 24px; }
+            .project-card.featured { grid-column: span 1; grid-template-columns: 1fr; gap: 24px; }
+            .project-ghost { display: none; }
             .projects-header { flex-direction: column; align-items: flex-start; gap: 16px; }
             footer { flex-direction: column; gap: 24px; align-items: flex-start; padding: 40px 24px; }
         }
@@ -519,24 +587,23 @@
     <div class="cursor-ring" id="cursorRing"></div>
 
     <nav id="nav">
-        <span class="nav-logo">AJ.DEV</span>
+        <a href="#home" class="nav-logo">AJ.DEV</a>
         <ul class="nav-links">
             <li><a href="#about">About</a></li>
             <li><a href="#projects">Projects</a></li>
-            <li><a href="https://github.com/Anas-Jayed" target="_blank">GitHub</a></li>
+            <li><a href="https://github.com/Anas-Jayed" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
     </nav>
 
     <section class="hero" id="home">
         <div class="hero-bg-text">JAYED</div>
-        <div class="hero-tag">CS Student · Université de Strasbourg</div>
+        <div class="hero-tag">CMI L2 Informatique · Université de Strasbourg</div>
         <h1 class="hero-name">
             Anas<span>Jayed.</span>
         </h1>
         <div class="hero-bottom">
             <p class="hero-desc">
-                <strong>Developer & builder</strong> passionate about computers and robotics. 
-                Currently studying at Université de Strasbourg and shipping things that matter.
+                <strong>Student in CMI L2 Informatique</strong> in Strasbourg, interested in engineering, robotics, and AI. Building practical tools and learning how things work under the hood.
             </p>
             <div class="hero-scroll">
                 <div class="scroll-line"></div>
@@ -552,20 +619,20 @@
             <div class="section-label">About</div>
             <h2 class="about-title">Code, robots,<br>and curiosity.</h2>
             <p class="about-text">
-                CS student at Université de Strasbourg with a deep interest in how things work at a low level — from operating systems to hardware. I build projects that solve real problems or just scratch a personal itch.
+                Computer Science student (CMI L2) at Université de Strasbourg with a deep interest in engineering, robotics, AI, and how systems work at a low level — from operating systems to hardware.
             </p>
-            <p class="about-text" style="margin-top:16px;">
-                When I'm not studying, I'm working with friends on side projects that range from weather visualizations to writing an OS from scratch.
+            <p class="about-text">
+                Outside of lectures, I build open-source study tools, participate in hackathons like La Nuit de l'Info, and work with friends on side projects ranging from 3D weather scenes to writing an OS from scratch.
             </p>
         </div>
         <div class="about-stats">
             <div class="stat">
-                <div class="stat-num">4+</div>
+                <div class="stat-num">6+</div>
                 <div class="stat-label">Projects built</div>
             </div>
             <div class="stat">
-                <div class="stat-num">2</div>
-                <div class="stat-label">Collab projects</div>
+                <div class="stat-num">3</div>
+                <div class="stat-label">Open-source tools</div>
             </div>
             <div class="stat">
                 <div class="stat-num">1</div>
@@ -589,30 +656,71 @@
         </div>
         <div class="projects-grid">
 
-            <!-- SeaFile Grade Tracker - featured -->
-            <a class="project-card featured" href="https://github.com/Anas-Jayed/SeaFile-Grade-Tracker" target="_blank">
+            <!-- ELO Drill - featured -->
+            <div class="project-card featured">
                 <div>
                     <div class="project-num">01</div>
-                    <div class="project-status"><span class="status-dot live"></span> Live & Open Source</div>
-                    <h3 class="project-name">SeaFile Grade Tracker</h3>
+                    <div class="project-status"><span class="status-dot live"></span> Live &amp; Open Source</div>
+                    <h3 class="project-name">ELO Drill</h3>
                     <p class="project-desc">
-                        A Python script that scans your Seafile results repository and instantly surfaces any newly uploaded grades. No more checking manually — just run it and know. Make sure you modify the config part before using it.
+                        Bilingual (EN/FR) adaptive MCQ practice platform built for university CS exams. Runs 100% client-side with FSRS-5 spaced repetition, 3PL-IRT, a 3.4 KB pretrained neural knowledge tracer, course map, timed mock exams, and CLI tools to lint and generate question pools.
                     </p>
                     <div class="project-tags">
-                        <span class="tag accent">Python</span>
-                        <span class="tag">Seafile API</span>
-                        <span class="tag">Automation</span>
+                        <span class="tag accent">TypeScript</span>
+                        <span class="tag">React</span>
+                        <span class="tag">FSRS-5 / ML</span>
+                        <span class="tag">CLI</span>
+                    </div>
+                    <div class="project-actions">
+                        <a class="project-link primary" href="https://jayed.is-a.dev/elo-drill/" target="_blank" rel="noopener noreferrer">Live App ↗</a>
+                        <a class="project-link" href="https://jayed.is-a.dev/elo-drill/?pool=unistra-l2-c-systemes-fr" target="_blank" rel="noopener noreferrer">Démo L2 FR ↗</a>
+                        <a class="project-link" href="https://github.com/Anas-Jayed/elo-drill" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                     </div>
                 </div>
-                <div style="display:flex;align-items:center;justify-content:center;">
-                    <div style="font-family:'Syne Mono',monospace;font-size:clamp(48px,6vw,80px);color:var(--accent);opacity:0.15;font-weight:800;text-align:center;line-height:1;">GRADE<br>TRACK</div>
+                <div class="project-ghost">
+                    <span>ELO<br>DRILL</span>
+                </div>
+            </div>
+
+            <!-- HMSA-2046 -->
+            <div class="project-card">
+                <div class="project-num">02</div>
+                <div class="project-status"><span class="status-dot live"></span> Live &amp; Open Source</div>
+                <h3 class="project-name">HMSA-2046</h3>
+                <p class="project-desc">
+                    Nuit de l'Info 2026 project built with Rayan Slama — a retro Windows 98 web archive with a terminal curl interface, interactive digital twins, a JSON-RPC 2.0 MCP server, and serverless P2P sharing.
+                </p>
+                <div class="project-tags">
+                    <span class="tag accent">JavaScript</span>
+                    <span class="tag">Node.js</span>
+                    <span class="tag">MCP</span>
+                    <span class="tag">WebRTC</span>
+                </div>
+                <div class="project-actions">
+                    <a class="project-link primary" href="https://jayed.tech" target="_blank" rel="noopener noreferrer">Live Site ↗</a>
+                    <a class="project-link" href="https://github.com/Anas-Jayed/hmsa-2046" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+            </div>
+
+            <!-- SeaFile Grade Tracker -->
+            <a class="project-card" href="https://github.com/Anas-Jayed/SeaFile-Grade-Tracker" target="_blank" rel="noopener noreferrer">
+                <div class="project-num">03</div>
+                <div class="project-status"><span class="status-dot live"></span> Live &amp; Open Source</div>
+                <h3 class="project-name">SeaFile Grade Tracker</h3>
+                <p class="project-desc">
+                    A Python CLI that monitors a university Seafile results library, parses new PDF, Excel, and CSV grade sheets by student ID, and sends desktop or webhook notifications automatically.
+                </p>
+                <div class="project-tags">
+                    <span class="tag accent">Python</span>
+                    <span class="tag">Seafile API</span>
+                    <span class="tag">Automation</span>
                 </div>
                 <span class="project-arrow">↗</span>
             </a>
 
             <!-- Driving App -->
-            <a class="project-card" href="/driving" style="text-decoration:none;">
-                <div class="project-num">02</div>
+            <a class="project-card" href="/driving">
+                <div class="project-num">04</div>
                 <div class="project-status"><span class="status-dot live"></span> Live</div>
                 <h3 class="project-name">Assistant de Conduite</h3>
                 <p class="project-desc">
@@ -627,33 +735,38 @@
             </a>
 
             <!-- Weatherscape -->
-            <div class="project-card" style="cursor:default;">
-                <div class="project-num">03</div>
+            <div class="project-card">
+                <div class="project-num">05</div>
                 <div class="project-status"><span class="status-dot wip"></span> In Progress</div>
                 <h3 class="project-name">Weatherscape</h3>
                 <p class="project-desc">
-                    Turns your local weather and terrain into an animated landscape — mountains where there are mountains, desert where it's dry, rain that actually falls. Built with friends.
+                    Turns your local weather and geography into an animated 3D landscape — mountains where there are mountains, desert where it's dry, snow and rain that actually fall. Built with friends.
                 </p>
                 <div class="project-tags">
-                    <span class="tag">Animation</span>
+                    <span class="tag accent">Three.js</span>
                     <span class="tag">Weather API</span>
                     <span class="tag">Private</span>
                 </div>
             </div>
 
             <!-- OS from scratch -->
-            <div class="project-card" style="cursor:default;">
-                <div class="project-num">04</div>
-                <div class="project-status"><span class="status-dot wip"></span> In Progress</div>
-                <h3 class="project-name">OS from Scratch</h3>
-                <p class="project-desc">
-                    Building an operating system from the ground up with a group of friends. Bootloader, kernel, the whole thing. Private for now.
-                </p>
-                <div class="project-tags">
-                    <span class="tag">C</span>
-                    <span class="tag">Assembly</span>
-                    <span class="tag">Systems</span>
-                    <span class="tag">Private</span>
+            <div class="project-card featured">
+                <div>
+                    <div class="project-num">06</div>
+                    <div class="project-status"><span class="status-dot wip"></span> In Progress</div>
+                    <h3 class="project-name">OS from Scratch</h3>
+                    <p class="project-desc">
+                        Building an operating system from the ground up with a group of friends. Bootloader, kernel, memory, the whole thing. Private for now.
+                    </p>
+                    <div class="project-tags">
+                        <span class="tag accent">C</span>
+                        <span class="tag">Assembly</span>
+                        <span class="tag">Systems</span>
+                        <span class="tag">Private</span>
+                    </div>
+                </div>
+                <div class="project-ghost">
+                    <span>KERNEL<br>0x00</span>
                 </div>
             </div>
 
@@ -662,34 +775,59 @@
 
     <footer>
         <div class="footer-left">
-            <strong>Anas Jayed</strong> · CS Student, Université de Strasbourg · 2026
+            <strong>Anas Jayed</strong> · CMI L2 Informatique, Strasbourg · 2026
         </div>
         <div class="footer-links">
-            <a href="https://github.com/Anas-Jayed" target="_blank">GitHub</a>
-            <a href="mailto:anasjayed@email.com">Email</a>
+            <a href="https://github.com/Anas-Jayed" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="mailto:anasjayed@gmail.com">Email</a>
         </div>
     </footer>
 
     <script>
-        // Custom cursor
+        // Custom cursor (desktop pointers only)
         const cursor = document.getElementById('cursor');
         const ring = document.getElementById('cursorRing');
-        let mx = 0, my = 0, rx = 0, ry = 0;
+        const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-        document.addEventListener('mousemove', e => {
-            mx = e.clientX; my = e.clientY;
-            cursor.style.left = mx + 'px';
-            cursor.style.top = my + 'px';
-        });
+        if (supportsFinePointer && cursor && ring) {
+            let mx = 0, my = 0, rx = 0, ry = 0, started = false;
 
-        function animateRing() {
-            rx += (mx - rx) * 0.12;
-            ry += (my - ry) * 0.12;
-            ring.style.left = rx + 'px';
-            ring.style.top = ry + 'px';
-            requestAnimationFrame(animateRing);
+            document.addEventListener('mousemove', e => {
+                mx = e.clientX;
+                my = e.clientY;
+                if (!started) {
+                    rx = mx;
+                    ry = my;
+                    started = true;
+                    cursor.classList.add('active');
+                    ring.classList.add('active');
+                }
+                cursor.style.left = mx + 'px';
+                cursor.style.top = my + 'px';
+            });
+
+            document.querySelectorAll('a, button').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursor.classList.add('hovering');
+                    ring.classList.add('hovering');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hovering');
+                    ring.classList.remove('hovering');
+                });
+            });
+
+            function animateRing() {
+                if (started) {
+                    rx += (mx - rx) * 0.12;
+                    ry += (my - ry) * 0.12;
+                    ring.style.left = rx + 'px';
+                    ring.style.top = ry + 'px';
+                }
+                requestAnimationFrame(animateRing);
+            }
+            animateRing();
         }
-        animateRing();
 
         // Nav scroll
         const nav = document.getElementById('nav');
