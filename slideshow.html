@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can this code be trusted? | Anas Jayed</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --yellow:#FFCB05; --ink:#161616; --floor:#E4E6E3; --steel:#AFC3CC; --red:#FF4B2E;
+  --fg:#161616;
+  --snap:cubic-bezier(.08,.9,.12,1);   /* shutter: fast start, crisp settle */
+  --det:cubic-bezier(.2,1.4,.32,1);    /* detent: small overshoot, then locks */
+  --travel:cubic-bezier(.25,.75,.08,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--yellow)}
+body{font-family:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;font-weight:700;color:var(--ink);-webkit-font-smoothing:antialiased;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;letter-spacing:inherit}
+a{color:inherit;text-decoration-thickness:3px;text-underline-offset:6px}
+:focus-visible{outline:4px solid currentColor;outline-offset:6px}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+
+/* ---------- Depth system ----------
+   layer = camera, rig = tilt and dolly, pl = plane at depth --z.
+   Each plane is counter-scaled, so the layout is unchanged at rest
+   and depth only shows when the camera moves. */
+.layer,.sl{position:absolute;inset:0;perspective:2000px}
+.layer{pointer-events:none}
+.rig,.pl{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.pl{display:block;transform:translateZ(calc(var(--z,0)*1px)) scale(calc(1 - var(--z,0)/2000))}
+.rig button,.rig a,#grip{pointer-events:auto}
+.fly{will-change:transform}
+
+/* Stacking order */
+.bg{position:absolute;inset:-3000px;z-index:0}
+#far{z-index:1;transition:opacity .3s}
+.sl{z-index:2;visibility:hidden}
+.sl.on{visibility:visible}
+#mkLayer{z-index:5}
+#gateLayer{z-index:6;display:none}
+#near{z-index:7}
+#flash{position:absolute;inset:-3000px;z-index:8;background:var(--floor);opacity:0;pointer-events:none}
+.portal #bg1{z-index:3}
+.portal .inner{z-index:4}
+.portal #gateLayer{display:block}
+.portal #far{opacity:0;transition:none}
+
+/* ---------- Type ---------- */
+.abs{position:absolute}
+h1,h2,.big{letter-spacing:-.045em;line-height:.9;font-weight:700}
+.t{font-size:30px;line-height:1.25;letter-spacing:-.015em}
+.s{font-size:24px;line-height:1.3;letter-spacing:-.005em;font-weight:500}
+.slot{display:block;position:absolute}
+.slot.in{display:inline-block;position:static;border-radius:50%}
+
+/* ---------- Staggered entrances ---------- */
+.m{display:block;overflow:hidden;padding:.06em .05em .22em 0;margin:-.06em 0 -.22em;white-space:nowrap}
+.m>span{display:block;transform:translateY(125%)}
+.on .m>span{transform:none;transition:transform .72s var(--snap) calc(.26s + var(--i,0)*.07s)}
+.r{opacity:0;transform:translateY(30px)}
+.on .r{opacity:1;transform:none;transition:opacity .16s linear calc(.3s + var(--i,0)*.07s),transform .6s var(--snap) calc(.3s + var(--i,0)*.07s)}
+
+/* ---------- Marker ---------- */
+#mk,#gate{position:absolute;left:-320px;top:-320px;width:640px;height:640px}
+#mk{transform-style:preserve-3d;transition:transform .95s var(--travel)}
+#asm{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s var(--det) .48s}
+#base{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#base path,#base circle{transition:fill .3s,stroke .3s}
+.still,.still *{transition:none!important}
+.plate{position:absolute;width:320px;height:320px;transform-style:preserve-3d;visibility:hidden;transform:var(--away);transition:transform .32s cubic-bezier(.5,0,.9,.4),visibility 0s .32s}
+.plate.in{visibility:visible;transform:none;transition:none}
+.plate b{position:absolute;inset:0;border-radius:inherit;background:var(--steel)}
+.plate b:last-child{background:var(--ink)}
+.q0{left:320px;top:0;border-radius:0 100% 0 0}
+.q1{left:320px;top:320px;border-radius:0 0 100% 0}
+.q2{left:0;top:320px;border-radius:0 0 0 100%}
+.q3{left:0;top:0;border-radius:100% 0 0 0}
+.gp{position:absolute;width:320px;height:320px}
+#gring{position:absolute;inset:1.6px;border:16px solid;border-radius:50%}
+
+/* ---------- Calibration readout ---------- */
+#far,#near{color:var(--fg)}
+#near svg,#far svg{position:absolute;left:0;top:0;overflow:visible}
+#near svg *,#far svg *{stroke:var(--fg);transition:stroke .3s}
+#read{position:absolute;left:80px;top:13px;font-size:20px;line-height:24px;font-variant-numeric:tabular-nums;display:flex;gap:7px;transition:color .3s}
+#read>div{height:24px;overflow:hidden}
+#drum{transition:transform .42s var(--det)}
+#drum span{display:block;height:24px}
+#track{position:absolute;left:890px;top:13px;font-size:20px;line-height:24px;font-weight:500;font-variant-numeric:tabular-nums;transition:color .3s;white-space:pre}
+#needle{transition:transform .5s var(--det)}
+
+/* ---------- 2: cheap code ---------- */
+.row{display:flex;justify-content:space-between;line-height:.95;letter-spacing:-.045em;overflow:hidden}
+
+/* ---------- 3: claim and proof ---------- */
+.ev{position:absolute;left:-1600px;top:-1600px;width:4800px;height:4100px;background:var(--ink);color:var(--floor);clip-path:inset(0 calc(3200px - var(--x)) 0 0)}
+.ev>div{position:absolute;left:1600px;top:1600px;width:1600px;height:900px}
+#s3{--x:80px}
+#s3 .edge{position:absolute;top:-1600px;height:4100px;width:6px;left:-3px;background:var(--yellow);transform:translateX(var(--x))}
+#grip{position:absolute;left:-80px;top:720px;width:160px;height:160px;border-radius:50%;transform:translateX(var(--x));cursor:ew-resize;touch-action:none}
+#grip:focus-visible{outline-color:var(--yellow)}
+#verdict{opacity:0;transform:translateY(40px);transition:opacity .08s,transform .4s var(--det);color:var(--red)}
+#s3.caught #verdict{opacity:1;transform:none}
+
+/* ---------- 4: crash sled ---------- */
+#sled{transform-box:fill-box;transform-origin:100% 100%}
+.on #sled{animation:crash 1.9s .55s both}
+@keyframes crash{
+  0%{transform:translateX(-1500px);animation-timing-function:cubic-bezier(.5,0,.9,.7)}
+  56%{transform:translateX(0);animation-timing-function:ease-out}
+  61%{transform:scaleX(.74) skewY(-2deg);animation-timing-function:ease-out}
+  76%{transform:translateX(-62px) scaleX(.9) rotate(1.5deg);animation-timing-function:cubic-bezier(.08,.9,.12,1)}
+  100%{transform:translateX(-46px) scaleX(.88)}
+}
+#hit{transform-origin:1180px 520px}
+.on #hit{animation:hit .5s 1.62s both var(--snap)}
+@keyframes hit{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:1;transform:none}}
+.on .jolt{animation:jolt .42s 1.62s var(--snap)}
+@keyframes jolt{0%{translate:0 0}18%{translate:18px -5px}42%{translate:-8px 2px}100%{translate:0 0}}
+.btn{display:inline-block;padding:16px 28px;border:4px solid currentColor;font-size:28px;letter-spacing:-.015em}
+.btn:hover{background:var(--ink);color:var(--yellow)}
+
+/* ---------- 5: experiment ---------- */
+#grid{display:grid;grid-template-columns:repeat(10,80px);gap:10px}
+#grid i{position:relative;height:80px;border:2px dashed var(--ink);overflow:hidden}
+#grid i::before,#grid i::after{content:"";position:absolute;top:0;bottom:0;width:50%;transform:scaleY(0);transition:transform .32s var(--snap) calc(var(--n)*9ms)}
+#grid i::before{left:0;background:var(--ink);transform-origin:bottom}
+#grid i::after{right:0;background:var(--yellow);transform-origin:top}
+#grid.tests i::before,#grid.auditor i::after{transform:none}
+.tab{padding:10px 0;margin-right:44px;font-size:34px;letter-spacing:-.025em;border-bottom:6px solid transparent}
+.tab:hover{border-color:var(--steel)}
+.tab[aria-pressed=true]{border-color:var(--ink)}
+#tags{display:flex;justify-content:space-between}
+#tags i{width:36px;height:92px;border:2px dashed var(--ink);border-radius:18px 18px 0 0}
+
+/* ---------- 6: torn write ---------- */
+#s6{color:var(--floor)}
+#s6 .b{position:absolute;left:0;top:0}
+#s6 .b>span,#s6.dead .a>span{transform:translateY(125%)}
+#s6.on.dead .b>span{transform:none}
+#s6.on .b>span{transition:transform .45s var(--snap)}
+#s6.on.dead .a>span{transform:translateY(-125%);transition:transform .25s var(--snap)}
+#s6.dead .b{color:var(--red)}
+#kill{position:absolute;left:1365px;top:705px;width:150px;height:150px;border-radius:50%}
+#slab{position:absolute;left:160px;top:220px;width:1280px;height:400px;transform-style:preserve-3d;transform:rotateX(46deg) rotateZ(-5deg)}
+#slab .whole,#slab .half{position:absolute;left:0;top:0;width:1280px;height:400px;transform-style:preserve-3d}
+#slab .whole b,#slab .half b{position:absolute;inset:0;background:var(--steel)}
+#slab canvas{position:absolute;left:0;top:0;width:1280px;height:400px}
+#slab.torn .whole,#slab:not(.torn) .half{visibility:hidden}
+#ground{position:absolute;inset:0;background:#0b0b0b;outline:2px solid #3d3d3b;transform:translateZ(-92px)}
+#newC{transform:translateZ(.6px)}
+#head{position:absolute;left:-4px;top:-28px;width:8px;height:456px;background:var(--floor)}
+
+/* ---------- 7: merge ---------- */
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.on .draw{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s var(--travel) var(--d,.25s)}
+
+/* ---------- 8: rules ---------- */
+.rule{display:block;font-size:88px;line-height:.95;letter-spacing:-.045em;padding:15px 0;transition:opacity .1s linear .5s,translate .4s var(--det) .5s}
+.rule.off{opacity:.2;translate:26px 0;transition-delay:0s}
+
+/* ---------- 9: timeline ---------- */
+#s9{color:var(--floor)}
+.bar{position:absolute;transform:scaleX(0);transform-origin:left}
+.on .bar{transform:none;transition:transform .6s var(--snap) calc(.3s + var(--i)*.13s)}
+.yr{position:absolute;top:48px;height:852px;border-left:2px solid #3d3d3b;padding:728px 0 0 14px;font-size:44px;letter-spacing:-.04em}
+
+/* Slides re-entered through the aperture are already settled */
+.now.on .m>span,.now.on .r,.now.on .bar,.now.on .draw{transition:none}
+
+/* ---------- Navigation and notes ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;z-index:9}
+#nav button{width:32px;height:26px;padding:0 3px;display:flex;align-items:center}
+#nav button::after{content:"";width:100%;height:3px;background:var(--fg);opacity:.35;transition:opacity .15s,height .25s var(--det)}
+#nav button:hover::after{opacity:.8}
+#nav [aria-current]::after{opacity:1;height:7px}
+#nav button:focus-visible{outline-offset:-3px;outline-color:var(--fg)}
+#notes{position:fixed;left:24px;right:24px;bottom:40px;max-width:760px;margin:auto;padding:20px 26px;background:var(--floor);color:var(--ink);border:3px solid var(--ink);font-size:18px;line-height:1.45;font-weight:500;z-index:10}
+#notes[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  #sled{transform:translateX(-46px) scaleX(.88)}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="bg" id="bg0"></div>
+  <div class="bg" id="bg1"></div>
+
+  <div class="layer" id="far" aria-hidden="true"><div class="rig"><div class="pl" style="--z:-420">
+    <svg width="1600" height="900" id="farSvg" fill="none" stroke-width="2"></svg>
+  </div></div></div>
+
+  <!-- 1 -->
+  <section class="sl" aria-label="Slide 1 of 10"><div class="rig">
+    <div class="pl" style="--z:-180">
+      <h1 class="abs" style="left:80px;top:50px;font-size:250px">
+        <span class="m"><span>Can this</span></span>
+        <span class="m" style="--i:1"><span>code be</span></span>
+        <span class="m" style="--i:2"><span>trusted?</span></span>
+      </h1>
+    </div>
+    <div class="pl"><i class="slot" style="left:1000px;top:-50px;width:1000px;height:1000px"></i></div>
+    <div class="pl" style="--z:120">
+      <p class="abs t r" style="left:90px;top:780px;--i:5">Anas Jayed<br><span style="font-weight:500">Computer Science, Strasbourg</span></p>
+    </div>
+  </div></section>
+
+  <!-- 2 -->
+  <section class="sl" aria-label="Slide 2 of 10"><div class="rig">
+    <div class="pl" style="--z:-280" aria-hidden="true">
+      <div class="abs" id="rows" style="left:80px;top:146px;width:1440px"></div>
+    </div>
+    <div class="pl" style="--z:-60">
+      <p class="abs r" style="left:80px;top:62px;font-size:48px;letter-spacing:-.035em">AI made code cheap.</p>
+    </div>
+    <h2 class="pl" aria-label="Proof matters more.">
+      <span class="abs" style="left:66px;top:440px;font-size:420px" aria-hidden="true"><span class="m" style="--i:4"><span>Pr<i class="slot in" style="width:.55em;height:.55em;margin:0 .05em 0 .01em"></i>of</span></span></span>
+      <span class="pl" style="--z:120" aria-hidden="true">
+        <span class="abs" style="left:1130px;top:579px;font-size:110px;line-height:.95">
+          <span class="m" style="--i:8"><span>matters</span></span>
+          <span class="m" style="--i:9"><span>more.</span></span>
+        </span>
+      </span>
+    </h2>
+  </div></section>
+
+  <!-- 3 -->
+  <section class="sl" id="s3" aria-label="Slide 3 of 10"><div class="rig"><div class="pl">
+    <p class="abs t r" style="right:80px;top:48px">What the agent says</p>
+    <h2 class="abs" style="left:100px;top:100px;font-size:340px;line-height:.88">
+      <span class="m"><span>All tests</span></span>
+      <span class="m" style="--i:1"><span>pass.</span></span>
+    </h2>
+    <p class="abs t r" style="left:180px;top:782px;--i:5">Drag to check</p>
+    <p class="abs s r" style="right:80px;top:785px;--i:6">Illustrative example</p>
+    <div class="ev"><div>
+      <p class="abs t" style="left:100px;top:48px">What the checks say</p>
+      <p class="abs big" style="left:100px;top:100px;font-size:340px;line-height:.88;white-space:nowrap">One test<br>fails.</p>
+      <p class="abs s" style="left:100px;top:785px">Illustrative example</p>
+      <p class="abs big" id="verdict" style="right:200px;top:758px;font-size:84px">Claim blocked.</p>
+    </div></div>
+    <div class="edge"></div>
+    <div id="grip" role="slider" tabindex="0" aria-label="Reveal the evidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  </div></div></section>
+
+  <!-- 4 -->
+  <section class="sl" aria-label="Slide 4 of 10"><div class="rig">
+    <div class="pl fx jolt" style="--z:-200">
+      <h2 class="abs" style="left:80px;top:64px;font-size:150px">
+        <span class="m"><span>False claims</span></span>
+        <span class="m" style="--i:1"><span>hit a wall.</span></span>
+      </h2>
+      <p class="abs t r" style="right:80px;top:76px;text-align:right;--i:3">fs-gate<br><span style="font-weight:500">Working prototype</span></p>
+    </div>
+    <div class="pl">
+      <svg class="abs" style="left:0;top:0;overflow:visible" width="1600" height="900" aria-hidden="true">
+        <rect x="-1600" y="600" width="2880" height="10" fill="#161616"/>
+        <rect x="1180" y="250" width="90" height="360" fill="#161616"/>
+        <g fill="#161616"><rect x="80" y="600" width="6" height="42"/><rect x="600" y="600" width="6" height="42"/><rect x="1180" y="600" width="6" height="42"/></g>
+        <g id="hit" class="fx" stroke="#FF4B2E" stroke-width="12" stroke-linecap="square" fill="none">
+          <path d="M1150 428L1112 372M1122 446L1052 414M1168 414L1160 350"/>
+        </g>
+        <g id="sled" class="fx">
+          <path d="M840 470H1130L1180 510V572H840Z" fill="#161616"/>
+          <circle cx="910" cy="574" r="26" fill="#161616" stroke="#FFCB05" stroke-width="6"/>
+          <circle cx="1105" cy="574" r="26" fill="#161616" stroke="#FFCB05" stroke-width="6"/>
+          <text x="872" y="540" font-size="62" letter-spacing="-2.5" fill="#FFCB05">“Done.”</text>
+        </g>
+      </svg>
+      <i class="slot" style="left:1125px;top:290px;width:200px;height:200px"></i>
+    </div>
+    <div class="pl fx jolt" style="--z:130">
+      <p class="abs t r" style="left:80px;top:658px;width:400px;--i:4">Snapshot<br><span style="font-weight:500">the git working tree</span></p>
+      <p class="abs t r" style="left:600px;top:658px;width:400px;--i:6">Run<br><span style="font-weight:500">real checks</span></p>
+      <p class="abs t r" style="left:1180px;top:658px;width:380px;--i:8">Block<br><span style="font-weight:500">contradictory claims</span></p>
+      <p class="abs s r" style="left:1350px;top:300px;width:200px;--i:11">A second model adds advisory findings.</p>
+      <button class="abs btn r" id="again" style="left:80px;top:776px;--i:12">Crash it again</button>
+    </div>
+  </div></section>
+
+  <!-- 5 -->
+  <section class="sl" aria-label="Slide 5 of 10"><div class="rig">
+    <div class="pl" style="--z:-200" aria-hidden="true">
+      <div class="abs r" id="tags" style="left:80px;top:662px;width:1440px;--i:8"></div>
+    </div>
+    <div class="pl">
+      <h2 class="abs" style="left:80px;top:76px;font-size:122px">
+        <span class="m"><span>No</span></span>
+        <span class="m" style="--i:1"><span>accuracy</span></span>
+        <span class="m" style="--i:2"><span>results</span></span>
+        <span class="m" style="--i:3"><span>yet<i class="slot in" style="width:.27em;height:.27em;margin-left:.07em"></i></span></span>
+      </h2>
+      <p class="abs s r" style="left:80px;top:780px;--i:9">Planned: label 29 findings.</p>
+    </div>
+    <div class="pl" style="--z:110">
+      <div class="abs r" id="grid" style="left:640px;top:90px;--i:3" aria-hidden="true"></div>
+      <div class="abs r" id="tabs" style="left:640px;top:462px;white-space:nowrap;--i:5">
+        <button class="tab" data-c="tests">Tests only</button><button class="tab" data-c="auditor">Auditor only</button><button class="tab" data-c="tests auditor">Both</button>
+      </div>
+      <p class="abs s r" style="left:640px;top:546px;--i:6">Planned: 40 tasks. Shading shows the setup, not a score.</p>
+    </div>
+  </div></section>
+
+  <!-- 6 -->
+  <section class="sl" id="s6" aria-label="Slide 6 of 10"><div class="rig">
+    <div class="pl" style="--z:-220">
+      <h2 class="abs" style="left:80px;top:62px;width:1200px;font-size:134px">
+        <span class="m a"><span>Kill it mid-write.</span></span>
+        <span class="m b" aria-hidden="true"><span>Half new. Half old.</span></span>
+      </h2>
+      <p class="abs t r" style="right:80px;top:76px;text-align:right;--i:3">Not started<br><span style="font-weight:500">Planned Jun–Sep 2027</span></p>
+    </div>
+    <div id="slab" role="img" aria-label="A file shown as a solid slab, being overwritten from left to right. When the write is killed, the slab tears at the write position.">
+      <div id="ground"></div>
+      <div class="whole" id="whole">
+        <canvas id="oldC"></canvas><canvas id="newC"></canvas><div id="head"></div>
+      </div>
+      <div class="half" id="hl"></div>
+      <div class="half" id="hr"></div>
+    </div>
+    <div class="pl">
+      <p class="abs t r" style="left:80px;top:736px;--i:5">Storage crash tester<br><span style="font-weight:500">Handwritten C engine vs AI-generated ones</span></p>
+      <p class="abs s r" style="left:80px;top:822px;--i:6">Animation of the idea, not a test result</p>
+      <p class="abs t r" id="killLabel" style="right:262px;top:761px;--i:6" aria-hidden="true">Kill the write</p>
+      <button id="kill" aria-label="Kill the write"></button>
+      <i class="slot" style="left:1365px;top:705px;width:150px;height:150px"></i>
+    </div>
+  </div></section>
+
+  <!-- 7 -->
+  <section class="sl" aria-label="Slide 7 of 10"><div class="rig">
+    <div class="pl">
+      <svg class="abs" style="left:0;top:0;overflow:visible" width="1600" height="900" fill="none" stroke-width="30" aria-hidden="true">
+        <path class="draw" pathLength="1" d="M-1600 260H3200" stroke="#161616"/>
+        <path class="draw" style="--d:.5s" pathLength="1" d="M-1000 620H420C760 620 740 260 1080 260" stroke="#FFCB05"/>
+      </svg>
+      <i class="slot" style="left:965px;top:145px;width:230px;height:230px"></i>
+    </div>
+    <div class="pl" style="--z:60">
+      <p class="abs t r" style="left:80px;top:182px;--i:4">Someone else's project</p>
+      <p class="abs t r" style="left:80px;top:542px;--i:7">My fix</p>
+      <p class="abs t r" style="left:80px;top:764px;--i:10">Open source<br><span style="font-weight:500">Planned</span></p>
+    </div>
+    <div class="pl" style="--z:170">
+      <h2 class="abs" style="left:850px;top:430px;font-size:142px">
+        <span class="m" style="--i:6"><span>One fix,</span></span>
+        <span class="m" style="--i:7"><span>merged by</span></span>
+        <span class="m" style="--i:8"><span>a stranger.</span></span>
+      </h2>
+    </div>
+  </div></section>
+
+  <!-- 8 -->
+  <section class="sl" aria-label="Slide 8 of 10"><div class="rig">
+    <div class="pl"><i class="slot" style="left:80px;top:130px;width:640px;height:640px"></i></div>
+    <div class="pl" style="--z:110">
+      <h2 class="abs t r" style="left:860px;top:112px;letter-spacing:-.015em">My rules</h2>
+      <div class="abs" style="left:856px;top:172px;width:700px">
+        <button class="rule">It runs.</button>
+        <button class="rule">It's measured.</button>
+        <button class="rule">I can change it<br>without AI.</button>
+        <button class="rule">It's released.</button>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 9 -->
+  <section class="sl" id="s9" aria-label="Slide 9 of 10"><div class="rig">
+    <div class="pl" style="--z:-280">
+      <div class="yr" style="left:80px">2027</div><div class="yr" style="left:480px">2028</div>
+      <div class="yr" style="left:880px">2029</div><div class="yr" style="left:1280px">2030</div>
+    </div>
+    <div class="pl">
+      <h2 class="abs" style="left:98px;top:540px;font-size:112px"><span class="m"><span>The plan.</span></span></h2>
+      <div class="bar" style="left:80px;top:80px;width:400px;height:100px;background:var(--steel);--i:1"></div>
+      <div class="bar" style="left:480px;top:220px;width:130px;height:100px;background:var(--steel);--i:3"></div>
+      <div class="bar" style="left:748px;top:590px;width:732px;height:124px;background:var(--floor);--i:6"></div>
+      <i class="slot" style="left:622px;top:372px;width:156px;height:156px"></i>
+    </div>
+    <div class="pl" style="--z:70">
+      <p class="abs r" style="left:506px;top:80px;--i:3"><span class="s">2027</span><br><span style="font-size:42px;letter-spacing:-.035em">Projects, internship applications</span></p>
+      <p class="abs r" style="left:636px;top:220px;--i:5"><span class="s">Early 2028</span><br><span style="font-size:42px;letter-spacing:-.035em">Exchange and master's applications</span></p>
+      <p class="abs r" style="left:806px;top:356px;color:var(--yellow);--i:7"><span class="s">Summer 2028</span><br><span class="big" style="font-size:88px">Systems / SWE<br>internship</span></p>
+      <p class="abs r" style="left:774px;top:604px;color:var(--ink);--i:11"><span style="font-size:44px;letter-spacing:-.035em">Master's degree</span><br><span class="s">2028–2030, with a student job and thesis</span></p>
+    </div>
+  </div></section>
+
+  <!-- 10 -->
+  <section class="sl" aria-label="Slide 10 of 10"><div class="rig">
+    <h2 class="pl" aria-label="Build less. Prove more.">
+      <span class="pl" style="--z:-240" aria-hidden="true">
+        <span class="abs" style="left:80px;top:70px;font-size:84px"><span class="m"><span>Build less.</span></span></span>
+      </span>
+      <span class="abs" style="left:66px;top:178px;font-size:372px;line-height:.86" aria-hidden="true">
+        <span class="m" style="--i:4"><span>Prove</span></span>
+        <span class="m" style="--i:5"><span>more<i class="slot in" style="width:.5em;height:.5em;margin-left:.08em"></i></span></span>
+      </span>
+    </h2>
+    <div class="pl" style="--z:120">
+      <div class="abs t r" style="left:1210px;bottom:120px;--i:9">
+        <p>Anas Jayed</p>
+        <p style="font-weight:500;margin-bottom:22px">Looking for a systems or SWE internship, summer 2028</p>
+        <a href="https://jayed.is-a.dev" target="_blank" rel="noopener">jayed.is-a.dev</a>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- Travelling marker -->
+  <div class="layer" id="mkLayer" aria-hidden="true"><div class="rig"><div id="mk"><div id="asm">
+    <svg id="base" viewBox="-100 -100 200 200">
+      <g stroke-width="1.5">
+        <path d="M0 0V-98A98 98 0 0 1 98 0Z"/><path d="M0 0H98A98 98 0 0 1 0 98Z"/>
+        <path d="M0 0V98A98 98 0 0 1 -98 0Z"/><path d="M0 0H-98A98 98 0 0 1 0 -98Z"/>
+      </g>
+      <circle r="97" fill="none" stroke-width="5"/>
+    </svg>
+  </div></div></div></div>
+
+  <!-- Aperture used by the fly-through -->
+  <div class="layer" id="gateLayer" aria-hidden="true"><div class="rig"><div id="gate">
+    <div class="gp q0"></div><div class="gp q1"></div><div class="gp q2"></div><div class="gp q3"></div>
+    <div id="gring"></div>
+  </div></div></div>
+
+  <!-- Calibration readout -->
+  <div class="layer" id="near" aria-hidden="true"><div class="rig"><div class="pl" style="--z:150">
+    <svg width="1600" height="900" fill="none" stroke-width="2">
+      <path d="M24 46V24H46M1554 24H1576V46M1576 854V876H1554M46 876H24V854"/>
+      <g id="ruler" transform="translate(200 0)"></g>
+      <g transform="translate(200 0)"><g id="needle"><path d="M0 8V42M-9 25H9" stroke-width="4"/></g></g>
+    </svg>
+    <div id="read"><div><div id="drum"></div></div><span>/ 10</span></div>
+    <div id="track"></div>
+  </div></div></div>
+
+  <div id="flash"></div>
+</main>
+
+<nav id="nav" aria-label="Slides"></nav>
+<aside id="notes" hidden></aside>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const Y = '#FFCB05', K = '#161616', F = '#E4E6E3', S = '#AFC3CC', R = '#FF4B2E';
+  const SNAP = 'cubic-bezier(.08,.9,.12,1)';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => motion.matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // bg = background, fg = readout colour, mk = [dark quadrants, light quadrants, ring]
+  const DECK = [
+    { bg: Y, fg: K, mk: [K, F, K], n: 'Ask the question, then pause. AI can write code that looks right. Looking right is not evidence.' },
+    { bg: F, fg: K, mk: [K, Y, K], n: 'Code is cheap to produce now. That moves the value toward showing that it works.' },
+    { bg: F, fg: '#85857f', mk: [K, Y, Y], steps: 1, n: 'Read the claim aloud. Press next, or drag the marker, to reveal the evidence. This is an illustrative example, not a logged run.' },
+    { bg: Y, fg: K, mk: [K, F, F], n: 'fs-gate is a working prototype. It snapshots the git working tree, runs real checks and blocks claims that contradict them. The second model is advisory.' },
+    { bg: F, fg: K, mk: [K, Y, K], n: 'Be direct: no accuracy results yet. The plan is to label 29 findings and run 40 tasks with tests only, auditor only, and both.' },
+    { bg: K, fg: F, mk: [Y, K, Y], steps: 1, n: 'Not started; planned for June to September 2027. Press next to kill the write. Then ask: what does the engine do when it restarts on this file?' },
+    { bg: S, fg: K, mk: [K, Y, K], n: 'Planned. A stranger has no reason to be kind to my code, so their merge means something.' },
+    { bg: F, fg: K, mk: [K, F, K], steps: 3, n: 'One rule per press. Each press locks one plate into the marker.' },
+    { bg: K, fg: F, mk: [Y, Y, Y], n: 'Everything here is a plan. The internship in summer 2028 is the goal; the master\'s follows.' },
+    { bg: Y, fg: K, mk: [K, K, K], n: 'Say the line. Stop talking. Leave the slide up for questions.' }
+  ];
+  // The camera flies through the marker when leaving these slides (0-based)
+  const PORTALS = [0, 1, 7];
+  const stepsOf = i => DECK[i].steps || 0;
+
+  const stage = $('#stage'), slides = $$('.sl'), rigs = $$('.rig');
+  const rigOf = i => slides[i].firstElementChild;
+  const mk = $('#mk'), asm = $('#asm'), base = $('#base'), mkLayer = $('#mkLayer'), mkRig = mkLayer.firstElementChild;
+  const gate = $('#gate'), gatePlates = $$('.gp');
+  const hudRigs = [$('#far').firstElementChild, $('#near').firstElementChild];
+  const nav = $('#nav'), notes = $('#notes'), bg0 = $('#bg0'), bg1 = $('#bg1');
+  let cur = -1, step = 0, scale = 1, ox = 0, oy = 0, spin = 0;
+  let iris = null, portal = null, leaving = null;
+  let pos = { x: 1500, y: 450, s: 1000 };
+
+  /* ---------- Generated parts ---------- */
+  [4, 8, 16, 32, 64].forEach((n, i) => {
+    const d = document.createElement('div');
+    d.className = 'row r';
+    d.style.cssText = `font-size:${600 / n}px;--i:${i * 1.2 + 1}`;
+    for (let k = 0; k < n; k++) { const s = document.createElement('span'); s.textContent = 'code'; d.append(s); }
+    $('#rows').append(d);
+  });
+  for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.style.setProperty('--n', i); $('#grid').append(c); }
+  for (let i = 0; i < 29; i++) $('#tags').append(document.createElement('i'));
+  DECK.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    b.addEventListener('click', () => go(i));
+    nav.append(b);
+    const s = document.createElement('span');
+    s.textContent = String(i + 1).padStart(2, '0');
+    $('#drum').append(s);
+  });
+
+  const NS = 'http://www.w3.org/2000/svg';
+  function line(parent, d) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); parent.append(p); }
+  for (let i = 0; i <= 36; i++) line($('#ruler'), `M${i * 18} ${i % 4 ? 21 : 15}V32`);
+  for (let i = 0; i <= 28; i++) {
+    const y = 170 + i * 20, w = i % 7 ? 8 : 18;
+    line($('#farSvg'), `M22 ${y}h${w}M1578 ${y}h${-w}`);
+  }
+  line($('#farSvg'), 'M50 450h20M60 440v20M1530 450h20M1540 440v20');
+
+  // Four machined plates: steel edges with an ink face
+  const SIGN = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
+  const plates = SIGN.map(([x, y], k) => {
+    const p = document.createElement('div');
+    p.className = 'plate q' + k;
+    p.style.setProperty('--away', `translate3d(${x * 240}px,${y * 240}px,460px) rotate(${x * y * 18}deg)`);
+    for (let i = 6; i >= 0; i--) {
+      const b = document.createElement('b');
+      b.style.transform = `translateZ(${-i * 5}px)`;
+      p.append(b);
+    }
+    asm.append(p);
+    return p;
+  });
+
+  /* ---------- Marker ---------- */
+  function target(i) {
+    if (i === 2) return { x: wipeX, y: 800, s: 130 };
+    let el = slides[i].querySelector('.slot');
+    const s = el.offsetWidth;
+    let x = s / 2, y = el.offsetHeight / 2;
+    while (el && el !== slides[i]) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    return { x, y, s };
+  }
+  // While flying back out, the marker still belongs to the slide being left
+  const markerBusy = () => portal && cur === portal.a;
+
+  function place(live) {
+    if (markerBusy()) return;
+    const t = target(cur), k = t.s / 640;
+    pos = t;
+    mk.style.transition = live ? 'none' : '';
+    mk.style.transform = `translate(${t.x}px,${t.y}px) rotate(${(cur + 1) * 90 + spin}deg) scale3d(${k},${k},${k})`;
+    $('#track').textContent = `x ${Math.round(t.x)}   y ${Math.round(t.y)}`;
+  }
+
+  function paint(instant, delay = 0) {
+    if (markerBusy()) return;
+    const [a, b, ring] = DECK[cur].mk, seat = cur === 7;
+    if (instant) mk.classList.add('still');
+    base.querySelectorAll('path').forEach((p, i) => {
+      p.style.fill = seat ? b : (i % 2 ? b : a);
+      p.style.stroke = ring;
+    });
+    base.querySelector('circle').style.stroke = ring;
+    base.style.transform = seat ? 'translateZ(-34px)' : 'translateZ(0px)';
+    const tilt = seat ? [50, 34, 17, 0][step] : 0, turn = seat ? [-24, -16, -8, 0][step] : 0;
+    asm.style.transform = `rotateX(${tilt}deg) rotateZ(${turn}deg)`;
+    plates.forEach((p, k) => {
+      const want = seat && k <= step, has = p.classList.contains('in');
+      if (instant || (has && !want)) stopLock(p);
+      p.classList.toggle('in', want);
+      if (want && !has && !instant && !still()) lock(p, k, delay);
+    });
+    if (instant) { mk.getBoundingClientRect(); mk.classList.remove('still'); }
+  }
+  const locks = new Map();
+  function stopLock(p) { (locks.get(p) || []).forEach(a => a.cancel()); locks.delete(p); }
+  function lock(p, k, delay) {
+    const [x, y] = SIGN[k], hover = `translate3d(${x * 26}px,${y * 26}px,70px) rotate(0deg)`;
+    stopLock(p);
+    locks.set(p, [
+      p.animate([
+        { transform: `translate3d(${x * 240}px,${y * 240}px,460px) rotate(${x * y * 18}deg)`, easing: SNAP },
+        { transform: hover, offset: .5, easing: 'linear' },
+        { transform: hover, offset: .6, easing: 'cubic-bezier(.7,0,1,.6)' },
+        { transform: 'translate3d(0px,0px,-8px) rotate(0deg)', offset: .76, easing: SNAP },
+        { transform: 'translate3d(0px,0px,0px) rotate(0deg)' }
+      ], { duration: 720, delay, fill: 'backwards' }),
+      asm.animate([
+        { translate: '0px 0px 0px' },
+        { translate: '0px 0px -60px', offset: .2, easing: SNAP },
+        { translate: '0px 0px 0px' }
+      ], { duration: 320, delay: delay + 545 })
+    ]);
+  }
+
+  /* ---------- Camera moves ---------- */
+  const cams = new Map();
+  function cam(rig, frames, duration) {
+    stopCam(rig);
+    if (still()) return null;
+    const a = rig.animate(frames, { duration, easing: SNAP });
+    cams.set(rig, a);
+    return a;
+  }
+  function stopCam(rig) { const a = cams.get(rig); if (a) { a.cancel(); cams.delete(rig); } }
+
+  function hide(s) {
+    s.classList.remove('on', 'now', 'inner');
+    s.getBoundingClientRect();
+  }
+  function leave(i, dir) {
+    const s = slides[i];
+    if (still()) { hide(s); return; }
+    cam(rigOf(i), [
+      { translate: '0px 0px 0px' },
+      { translate: `${-dir * 90}px 0px 320px` }
+    ], 200);
+    const fade = s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'linear', fill: 'forwards' });
+    leaving = { s, fade, i };
+    fade.onfinish = flushLeaving;
+  }
+  function flushLeaving() {
+    if (!leaving) return;
+    const l = leaving;
+    leaving = null;
+    l.fade.onfinish = null;
+    hide(l.s);
+    l.fade.cancel();
+    stopCam(rigOf(l.i));
+  }
+
+  /* ---------- Fly-through ----------
+     One progress value p drives everything, so going back is the same shot in reverse. */
+  function openPortal(a, b, dir, fills) {
+    if (iris) { iris.cancel(); iris = null; }
+    [rigOf(a), rigOf(b), mkRig].forEach(r => { stopCam(r); r.classList.add('fly'); });
+    slides[b].classList.add('inner');
+    bg0.style.background = DECK[a].bg;
+    bg1.style.background = DECK[b].bg;
+    gatePlates.forEach((p, i) => { p.style.background = fills[i]; });
+    $('#gring').style.borderColor = DECK[a].mk[2];
+    portal = { a, b, dir, p: dir > 0 ? 0 : 1, t: target(a), last: performance.now(), raf: 0 };
+    stage.classList.add('portal');
+    portalFrame();
+    wakeTilt();
+    portal.raf = requestAnimationFrame(portalTick);
+  }
+  function portalTick(now) {
+    if (!portal) return;
+    const dt = clamp(now - portal.last, 0, 40);
+    portal.last = now;
+    portal.p = clamp(portal.p + portal.dir * dt / 1350, 0, 1);
+    if (portal.dir > 0 ? portal.p >= 1 : portal.p <= 0) { endPortal(); return; }
+    portalFrame();
+    portal.raf = requestAnimationFrame(portalTick);
+  }
+  function portalFrame() {
+    const { a, b, p, t } = portal;
+    const open = 1 - (1 - clamp(p / .42, 0, 1)) ** 4;
+    const fly = 1 - (1 - clamp((p - .1) / .9, 0, 1) ** 1.6) ** 3;
+    const r = t.s / 2;
+    const reach = Math.hypot(innerWidth, innerHeight) / 2 / scale * 1.12;
+    const zoom = Math.max(1.3, reach / r) ** fly;
+    // The aperture drifts to the centre of frame as the camera closes in
+    const x = t.x + (800 - t.x) * fly, y = t.y + (450 - t.y) * fly;
+
+    const outer = rigOf(a), inner = rigOf(b);
+    outer.style.translate = `${x - 800 - zoom * (t.x - 800)}px ${y - 450 - zoom * (t.y - 450)}px`;
+    outer.style.scale = String(zoom);
+
+    const small = clamp(r / 918, .22, .55) ** (1 - fly);
+    [inner, mkRig].forEach(g => {
+      g.style.translate = `${x - 800}px ${y - 450}px`;
+      g.style.scale = String(small);
+    });
+    const rad = r * zoom * .97, clip = `circle(${rad}px at ${x}px ${y}px)`;
+    slides[b].style.clipPath = clip;
+    mkLayer.style.clipPath = clip;
+    bg1.style.clipPath = `circle(${rad}px at ${x + 3000}px ${y + 3000}px)`;
+
+    gate.style.transform = `translate(${x}px,${y}px) rotate(${(a + 1) * 90 + open * 45}deg) scale(${zoom * t.s / 640})`;
+    gatePlates.forEach((g, i) => {
+      g.style.transform = `translate(${SIGN[i][0] * 245 * open}px,${SIGN[i][1] * 245 * open}px)`;
+    });
+  }
+  function endPortal() {
+    if (!portal) return;
+    const { a, b, dir, raf } = portal;
+    cancelAnimationFrame(raf);
+    portal = null;
+    stage.classList.remove('portal');
+    [rigOf(a), rigOf(b), mkRig].forEach(r => {
+      r.style.translate = ''; r.style.scale = '';
+      r.classList.remove('fly');
+    });
+    [slides[b], mkLayer, bg1].forEach(e => { e.style.clipPath = ''; });
+    slides[b].classList.remove('inner');
+    hide(slides[dir > 0 ? a : b]);
+    bg0.style.background = bg1.style.background = DECK[cur].bg;
+    paint(true);
+    place(true);
+    wakeTilt();
+  }
+
+  /* ---------- Navigation ---------- */
+  function sync() {
+    slides.forEach((s, k) => { s.inert = k !== cur; });
+    [...nav.children].forEach((b, k) => k === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    document.documentElement.style.setProperty('--fg', DECK[cur].fg);
+    notes.textContent = DECK[cur].n;
+    readout();
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { /* sandboxed page */ }
+  }
+  function readout() {
+    $('#drum').style.transform = `translateY(${-24 * cur}px)`;
+    $('#needle').style.transform = `translateX(${(cur + step / (stepsOf(cur) + 1)) * 72}px)`;
+  }
+
+  function go(i, atEnd) {
+    i = clamp(i, 0, DECK.length - 1);
+    if (i === cur) return;
+    if (portal) {
+      if (i === portal.a || i === portal.b) { // turn the shot around in mid-flight
+        portal.dir = -portal.dir;
+        cur = i;
+        step = i === portal.a ? stepsOf(i) : 0;
+        sync(); apply(true);
+        return;
+      }
+      endPortal();
+    }
+    flushLeaving();
+
+    const from = cur, oldStep = step, first = from < 0, dir = i > from ? 1 : -1;
+    const newStep = atEnd ? stepsOf(i) : 0, a = Math.min(from, i), b = a + 1;
+    const sealed = a !== 7 || (dir > 0 ? oldStep : newStep) === 3;
+    const via = !first && !still() && Math.abs(i - from) === 1 && PORTALS.includes(a) && sealed;
+    cur = i; step = newStep; spin = 0;
+
+    if (via) {
+      const [c, d] = DECK[a].mk;
+      const fills = [0, 1, 2, 3].map(q => a === 7 ? c : (q % 2 ? d : c));
+      stopCam(rigOf(i));
+      if (dir > 0) {
+        slides[i].classList.add('on');
+        sync(); apply(true); paint(true); place(true);
+        openPortal(a, b, 1, fills);
+      } else {
+        slides[i].classList.add('on', 'now');
+        openPortal(a, b, -1, fills);
+        sync(); apply(true);
+      }
+      return;
+    }
+
+    const start = { ...pos };
+    if (!first) leave(from, dir);
+    slides[i].classList.add('on');
+    sync();
+    apply(true);
+    paint(first || still(), 480);
+    place(first);
+
+    if (iris) { iris.cancel(); iris = null; }
+    bg0.style.background = first ? DECK[i].bg : DECK[from].bg;
+    bg1.style.background = DECK[i].bg;
+    if (first || still()) return;
+
+    // Background shutter opens from the marker's last position
+    const at = `at ${start.x + 3000}px ${start.y + 3000}px`;
+    const wide = 2 * Math.hypot(innerWidth, innerHeight) / scale;
+    iris = bg1.animate(
+      [{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${wide}px ${at})` }],
+      { duration: 780, easing: 'cubic-bezier(.3,.2,.1,1)' }
+    );
+    cam(rigOf(i), [
+      { translate: `${dir * 190}px 0px -380px`, rotate: `y ${-dir * 6}deg` },
+      { translate: '0px 0px 0px', rotate: 'y 0deg' }
+    ], 820);
+    hudRigs.forEach(r => cam(r, [
+      { translate: '0px 0px 0px' },
+      { translate: `${-dir * 60}px 0px 140px`, offset: .22 },
+      { translate: '0px 0px 0px' }
+    ], 700));
+  }
+
+  function next() {
+    if (portal && portal.dir > 0) endPortal();
+    if (step < stepsOf(cur)) { step++; apply(); } else go(cur + 1);
+  }
+  function prev() {
+    if (portal && portal.dir < 0) endPortal();
+    if (step > 0) { step--; apply(); } else go(cur - 1, true);
+  }
+  function apply(entering) {
+    if (cur === 2) wipeTo(step ? 1500 : 80, entering);
+    if (cur === 5) setKilled(step === 1, entering);
+    if (cur === 7) {
+      $$('.rule').forEach((r, k) => r.classList.toggle('off', k > step));
+      if (!entering) paint(still());
+    }
+    readout();
+  }
+
+  /* ---------- Mouse parallax ---------- */
+  let tx = 0, ty = 0, cx = 0, cy = 0, tiltRaf = 0;
+  function tiltTick() {
+    tiltRaf = 0;
+    const flat = portal || dragging || still();
+    const gx = flat ? 0 : tx, gy = flat ? 0 : ty;
+    cx += (gx - cx) * .16; cy += (gy - cy) * .16;
+    const done = Math.abs(gx - cx) + Math.abs(gy - cy) < .002;
+    if (done || still()) { cx = gx; cy = gy; }
+    const tf = cx || cy ? `rotateX(${-cy * 2}deg) rotateY(${cx * 2.8}deg)` : 'none';
+    rigs.forEach(r => { r.style.transform = tf; });
+    if (!done && !still()) tiltRaf = requestAnimationFrame(tiltTick);
+  }
+  function wakeTilt() { if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltTick); }
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || still()) return;
+    tx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1);
+    ty = clamp(e.clientY / innerHeight * 2 - 1, -1, 1);
+    wakeTilt();
+  });
+  document.documentElement.addEventListener('mouseleave', () => { tx = ty = 0; wakeTilt(); });
+
+  /* ---------- Slide 3: claim and proof ---------- */
+  const s3 = $('#s3'), grip = $('#grip');
+  let wipeX = 80, wipeRun = 0, dragging = false;
+  function setWipe(x) {
+    wipeX = clamp(x, 80, 1500);
+    s3.style.setProperty('--x', wipeX + 'px');
+    s3.classList.toggle('caught', wipeX > 1380);
+    grip.setAttribute('aria-valuenow', Math.round((wipeX - 80) / 14.2));
+  }
+  function wipeTo(x, instant) {
+    const id = ++wipeRun;
+    if (instant || still()) { setWipe(x); if (!instant) place(true); return; }
+    const a = wipeX, t0 = performance.now();
+    const tick = now => {
+      if (id !== wipeRun || cur !== 2) return;
+      const p = clamp((now - t0) / 1150, 0, 1);
+      setWipe(a + (x - a) * (1 - (1 - p ** 1.5) ** 3));
+      place(true);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  grip.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    dragging = true; wipeRun++;
+    grip.setPointerCapture(e.pointerId);
+    wakeTilt();
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!dragging || cur !== 2) return;
+    setWipe((e.clientX - ox) / scale); place(true);
+  });
+  const drop = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (cur === 2) { step = wipeX > 800 ? 1 : 0; readout(); }
+    wakeTilt();
+  };
+  grip.addEventListener('pointerup', drop);
+  grip.addEventListener('pointercancel', drop);
+  grip.addEventListener('keydown', e => {
+    const d = { ArrowRight: 90, ArrowUp: 90, ArrowLeft: -90, ArrowDown: -90 }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    wipeRun++; setWipe(wipeX + d); place(true);
+    step = wipeX > 800 ? 1 : 0;
+    readout();
+  });
+
+  /* ---------- Slide 4: replay ---------- */
+  $('#again').addEventListener('click', () => {
+    const fx = $$('.fx');
+    fx.forEach(el => { el.style.animation = 'none'; });
+    stage.getBoundingClientRect();
+    fx.forEach(el => { el.style.animation = ''; });
+  });
+
+  /* ---------- Slide 5: setups ---------- */
+  function setup(btn) {
+    $('#grid').className = 'abs r ' + btn.dataset.c;
+    $$('.tab').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  }
+  $$('.tab').forEach(b => b.addEventListener('click', () => setup(b)));
+  setup($('.tab'));
+
+  /* ---------- Slide 6: torn write ---------- */
+  const s6 = $('#s6'), slab = $('#slab'), oldC = $('#oldC'), newC = $('#newC'), headBar = $('#head');
+  const W = 1280, H = 400, COLS = 32, ROWS = 8, LAYERS = 8, PAD = 26;
+  const JAG = [0, 17, -12, 22, -6, 14, -20, 9, -15, 20, -9, 13, 0];
+  const REST = {
+    hl: 'translate3d(-34px,-6px,52px) rotateY(-4deg) rotateZ(-1.4deg)',
+    hr: 'translate3d(44px,20px,-40px) rotateY(-4deg) rotateZ(2.4deg)'
+  };
+  const PEAK = {
+    hl: 'translate3d(-70px,-16px,150px) rotateY(-10deg) rotateZ(-3.4deg)',
+    hr: 'translate3d(96px,40px,30px) rotateY(-13deg) rotateZ(5.5deg)'
+  };
+  const FLAT = 'translate3d(0px,0px,0px) rotateY(0deg) rotateZ(0deg)';
+  let res = 0, head = 0, killed = false, last = 0, writeRaf = 0, tearAnims = [];
+
+  // Solid thickness from stacked slices below each face
+  function stack(parent, before) {
+    for (let i = LAYERS; i > 0; i--) {
+      const b = document.createElement('b');
+      b.style.transform = `translateZ(${-i * 5}px)`;
+      parent.insertBefore(b, before);
+    }
+  }
+  stack($('#whole'), oldC);
+  const halves = ['hl', 'hr'].map(id => {
+    const el = $('#' + id), cap = document.createElement('canvas');
+    el.append(cap);
+    stack(el, cap);
+    el.style.transform = REST[id];
+    return { id, el, cap, slices: [...el.querySelectorAll('b')] };
+  });
+
+  function drawSheet(cv, fresh) {
+    cv.width = W * res; cv.height = H * res;
+    const g = cv.getContext('2d'), w = W / COLS, h = H / ROWS;
+    g.scale(res, res);
+    g.fillStyle = fresh ? K : '#161616';
+    g.fillRect(0, 0, W, H);
+    g.font = '700 20px ui-monospace, Menlo, Consolas, monospace';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+      g.fillStyle = fresh ? Y : '#3A3A38';
+      g.fillRect(k * w, r * h, w - 1.5, h - 1.5);
+      const v = ((k * 73 + r * 151 + (fresh ? 97 : 11)) * 37) % 256;
+      g.fillStyle = fresh ? K : '#A3A39D';
+      g.fillText(v.toString(16).padStart(2, '0').toUpperCase(), k * w + w / 2, r * h + h / 2 + 1);
+    }
+  }
+  function sizeSheets() {
+    const want = clamp(scale * (window.devicePixelRatio || 1), 1, 2);
+    if (want === res) return;
+    res = want;
+    drawSheet(oldC, false);
+    drawSheet(newC, true);
+    if (killed) buildTear();
+  }
+  function buildTear() {
+    const hx = head * W, edge = JAG.map((j, i) => [hx + j, H * i / (JAG.length - 1)]);
+    halves.forEach(({ id, el, cap, slices }) => {
+      const left = id === 'hl', x0 = left ? 0 : hx - PAD, w = left ? hx + PAD : W - hx + PAD;
+      const outer = left ? 0 : W;
+      const pts = [[outer, 0], ...edge, [outer, H]];
+      el.style.left = x0 + 'px';
+      el.style.width = w + 'px';
+      el.style.transformOrigin = `${hx - x0}px ${H}px`;
+      const poly = `polygon(${pts.map(([x, y]) => `${x - x0}px ${y}px`).join(',')})`;
+      slices.forEach(b => {
+        b.style.clipPath = poly;
+        b.style.background = left
+          ? `linear-gradient(90deg,${S} ${w - 62}px,${R} ${w - 62}px)`
+          : `linear-gradient(90deg,${R} 62px,${S} 62px)`;
+      });
+      cap.width = Math.ceil(w * res); cap.height = H * res;
+      cap.style.width = w + 'px';
+      const g = cap.getContext('2d');
+      g.setTransform(res, 0, 0, res, -x0 * res, 0);
+      g.save();
+      g.beginPath();
+      pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.closePath(); g.clip();
+      g.drawImage(left ? newC : oldC, 0, 0, W, H);
+      g.beginPath();
+      edge.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.strokeStyle = R; g.lineWidth = 12; g.stroke();
+      g.restore();
+    });
+  }
+  function showHead() {
+    const x = Math.min(1, head) * W;
+    newC.style.clipPath = `inset(0 ${W - x}px 0 0)`;
+    headBar.style.transform = `translate3d(${x}px,0,24px)`;
+  }
+  function writeTick(now) {
+    writeRaf = 0;
+    if (cur !== 5 || killed || still()) return;
+    if (!slab.classList.contains('torn')) {
+      head += clamp(now - last, 0, 50) / 5200;
+      if (head > 1.12) head = 0;
+      showHead();
+    }
+    last = now;
+    writeRaf = requestAnimationFrame(writeTick);
+  }
+  function stopTear() { tearAnims.forEach(a => { a.onfinish = null; a.cancel(); }); tearAnims = []; }
+
+  function setKilled(k, entering) {
+    const quiet = entering || still();
+    stopTear();
+    if (k) {
+      head = quiet ? .58 : clamp(head, .2, .8);
+      killed = true;
+      buildTear();
+      slab.classList.add('torn');
+      if (!quiet) impact();
+    } else {
+      const rejoin = killed && !quiet;
+      killed = false;
+      const reset = () => { slab.classList.remove('torn'); head = still() ? .58 : 0; showHead(); };
+      if (rejoin) {
+        tearAnims = halves.map(({ id, el }) => el.animate(
+          [{ transform: REST[id] }, { transform: FLAT }],
+          { duration: 240, easing: SNAP, fill: 'forwards' }
+        ));
+        tearAnims[0].onfinish = () => { reset(); stopTear(); };
+      } else reset();
+    }
+    s6.classList.toggle('dead', k);
+    s6.querySelector('.a').setAttribute('aria-hidden', String(k));
+    s6.querySelector('.b').setAttribute('aria-hidden', String(!k));
+    const label = k ? 'Write again' : 'Kill the write';
+    $('#killLabel').textContent = label;
+    $('#kill').setAttribute('aria-label', label);
+    if (!entering) { spin += 90; place(still()); }
+    if (!writeRaf && !k) { last = performance.now(); writeRaf = requestAnimationFrame(writeTick); }
+  }
+  function impact() {
+    tearAnims = halves.map(({ id, el }) => el.animate([
+      { transform: FLAT, easing: 'cubic-bezier(.05,.8,.2,1)' },
+      { transform: PEAK[id], offset: .2, easing: 'cubic-bezier(.5,0,.8,.5)' },
+      { transform: REST[id], offset: .52, easing: 'cubic-bezier(.1,.8,.3,1)' },
+      { transform: REST[id].replace(/translate3d$([^,]+),([^,]+),(-?\d+)px$/, (_, x, y, z) => `translate3d(${x},${y},${+z + 14}px)`), offset: .68, easing: 'cubic-bezier(.5,0,.8,.5)' },
+      { transform: REST[id] }
+    ], { duration: 820 }));
+    tearAnims.push(slab.animate([
+      { translate: '0px 0px 0px', rotate: 'x 0deg' },
+      { translate: '0px 26px -150px', rotate: 'x 7deg', offset: .12 },
+      { translate: '0px -8px 34px', rotate: 'x -2deg', offset: .38 },
+      { translate: '0px 0px 0px', rotate: 'x 0deg' }
+    ], { duration: 620, easing: 'linear' }));
+    // Two flashes only: one strobe and a weaker echo
+    tearAnims.push($('#flash').animate([
+      { opacity: .85 }, { opacity: 0, offset: .28 }, { opacity: 0, offset: .4 },
+      { opacity: .3, offset: .44 }, { opacity: 0 }
+    ], { duration: 340, easing: 'linear' }));
+    hudRigs.forEach(r => cam(r, [
+      { translate: '0px 0px 0px' },
+      { translate: '0px 14px -90px', offset: .14 },
+      { translate: '0px 0px 0px' }
+    ], 520));
+  }
+  $('#kill').addEventListener('click', () => { step = step ? 0 : 1; apply(); });
+
+  /* ---------- Slide 8: rules ---------- */
+  $$('.rule').forEach((r, k) => r.addEventListener('click', () => {
+    if (portal) endPortal();
+    if (cur === 7) { step = k; apply(); }
+  }));
+
+  /* ---------- Input ---------- */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button');
+    if (b && e.detail > 0) b.blur(); // keeps Space free for the presenter after a mouse click
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || cur < 0) return;
+    const onControl = e.target.closest && e.target.closest('button,a');
+    if (onControl && (e.key === ' ' || e.key === 'Enter')) return;
+    const act = {
+      ArrowRight: next, ArrowDown: next, PageDown: next, ' ': next, Enter: next,
+      ArrowLeft: prev, ArrowUp: prev, PageUp: prev, Backspace: prev,
+      Home: () => go(0), End: () => go(DECK.length - 1),
+      n: () => { notes.hidden = !notes.hidden; },
+      f: () => {
+        const d = document, el = d.documentElement;
+        const p = d.fullscreenElement ? d.exitFullscreen() : el.requestFullscreen && el.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      }
+    }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (!act) return;
+    e.preventDefault();
+    if (!e.repeat) act();
+  });
+  let sx = null;
+  document.addEventListener('pointerdown', e => { sx = e.pointerType === 'mouse' ? null : e.clientX; });
+  document.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const d = e.clientX - sx; sx = null;
+    if (Math.abs(d) > 50) { if (d < 0) next(); else prev(); }
+  });
+  document.addEventListener('pointercancel', () => { sx = null; });
+  addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1), 10); if (h) go(h - 1); });
+
+  /* ---------- Fit ---------- */
+  function fit() {
+    if (portal) endPortal();
+    scale = Math.min(innerWidth / 1600, innerHeight / 900) || 1;
+    ox = (innerWidth - 1600 * scale) / 2; oy = (innerHeight - 900 * scale) / 2;
+    stage.style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
+    sizeSheets();
+    if (cur >= 0) place(true);
+  }
+  addEventListener('resize', fit);
+  if (motion.addEventListener) motion.addEventListener('change', () => {
+    if (portal) endPortal();
+    flushLeaving();
+    wakeTilt();
+    if (cur === 5) setKilled(step === 1, true);
+  });
+
+  bg0.style.background = bg1.style.background = DECK[0].bg;
+  showHead();
+  fit();
+  // One frame at rest, so the first slide animates in too
+  requestAnimationFrame(() => requestAnimationFrame(() => go((parseInt(location.hash.slice(1), 10) || 1) - 1)));
+})();
+</script>
+</body>
+</html>
