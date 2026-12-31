@@ -1,0 +1,302 @@
+// packs.js : données du jeu, version française
+// Script navigateur classique : une seule variable globale, window.TRIO_PACKS
+
+window.TRIO_PACKS = {
+  undercover: [
+    { a: "Raclette", b: "Fondue", category: "Bouffe" },
+    { a: "Pain au chocolat", b: "Chausson aux pommes", category: "Bouffe" },
+    { a: "Kebab", b: "Tacos", category: "Bouffe" },
+    { a: "Crêpe", b: "Gaufre", category: "Bouffe" },
+    { a: "Camembert", b: "Brie", category: "Bouffe" },
+    { a: "Ketchup", b: "Mayonnaise", category: "Bouffe" },
+    { a: "Quiche", b: "Pizza", category: "Bouffe" },
+    { a: "Coquillettes", b: "Purée", category: "Bouffe" },
+
+    { a: "Couette", b: "Plaid", category: "Quotidien" },
+    { a: "Douche", b: "Bain", category: "Quotidien" },
+    { a: "Parapluie", b: "K-way", category: "Quotidien" },
+    { a: "Clés", b: "Portefeuille", category: "Quotidien" },
+    { a: "Canapé", b: "Hamac", category: "Quotidien" },
+    { a: "Aspirateur", b: "Balai", category: "Quotidien" },
+    { a: "Lave-linge", b: "Lave-vaisselle", category: "Quotidien" },
+    { a: "Sèche-cheveux", b: "Ventilateur", category: "Quotidien" },
+
+    { a: "Pigeon", b: "Mouette", category: "Animaux" },
+    { a: "Moustique", b: "Guêpe", category: "Animaux" },
+    { a: "Chat", b: "Lapin", category: "Animaux" },
+    { a: "Loup", b: "Renard", category: "Animaux" },
+    { a: "Marmotte", b: "Hérisson", category: "Animaux" },
+    { a: "Dauphin", b: "Requin", category: "Animaux" },
+    { a: "Escargot", b: "Tortue", category: "Animaux" },
+    { a: "Poule", b: "Canard", category: "Animaux" },
+
+    { a: "Netflix", b: "YouTube", category: "Tech" },
+    { a: "WhatsApp", b: "Messenger", category: "Tech" },
+    { a: "Instagram", b: "TikTok", category: "Tech" },
+    { a: "Wi-Fi", b: "Bluetooth", category: "Tech" },
+    { a: "Chargeur", b: "Batterie externe", category: "Tech" },
+    { a: "Mot de passe", b: "Code PIN", category: "Tech" },
+    { a: "Waze", b: "Google Maps", category: "Tech" },
+    { a: "ChatGPT", b: "Wikipédia", category: "Tech" },
+
+    { a: "Bretagne", b: "Normandie", category: "Lieux" },
+    { a: "Marseille", b: "Nice", category: "Lieux" },
+    { a: "Boulangerie", b: "Pâtisserie", category: "Lieux" },
+    { a: "Bar", b: "Boîte de nuit", category: "Lieux" },
+    { a: "Camping", b: "Auberge de jeunesse", category: "Lieux" },
+    { a: "Plage", b: "Piscine", category: "Lieux" },
+    { a: "Cinéma", b: "Théâtre", category: "Lieux" },
+    { a: "Métro", b: "Tramway", category: "Lieux" },
+
+    { a: "Astérix", b: "Lucky Luke", category: "Pop culture" },
+    { a: "Harry Potter", b: "Le Seigneur des anneaux", category: "Pop culture" },
+    { a: "Batman", b: "Spider-Man", category: "Pop culture" },
+    { a: "Koh-Lanta", b: "Fort Boyard", category: "Pop culture" },
+    { a: "Top Chef", b: "Le Meilleur Pâtissier", category: "Pop culture" },
+    { a: "Kaamelott", b: "Les Visiteurs", category: "Pop culture" },
+    { a: "Daft Punk", b: "David Guetta", category: "Pop culture" },
+    { a: "Pokémon", b: "Mario Kart", category: "Pop culture" },
+
+    { a: "Mariage", b: "Anniversaire", category: "Vie sociale" },
+    { a: "Colocataire", b: "Voisin", category: "Vie sociale" },
+    { a: "Ex", b: "Crush", category: "Vie sociale" },
+    { a: "Apéro", b: "Brunch", category: "Vie sociale" },
+    { a: "Vacances", b: "Week-end", category: "Vie sociale" },
+    { a: "Saint-Valentin", b: "Premier rendez-vous", category: "Vie sociale" },
+    { a: "Belle-mère", b: "Patron", category: "Vie sociale" },
+    { a: "Dentiste", b: "Coiffeur", category: "Vie sociale" },
+
+    { a: "Fantôme", b: "Vampire", category: "Chaos total" },
+    { a: "Licorne", b: "Dragon", category: "Chaos total" },
+    { a: "Slip", b: "Chaussette", category: "Chaos total" },
+    { a: "Rot", b: "Hoquet", category: "Chaos total" },
+    { a: "Perruque", b: "Fausse moustache", category: "Chaos total" },
+    { a: "Extraterrestre", b: "Zombie", category: "Chaos total" },
+    { a: "Clown", b: "Mime", category: "Chaos total" },
+    { a: "Gueule de bois", b: "Décalage horaire", category: "Chaos total" }
+  ],
+
+  spyfall: [
+    { location: "Le rayon surgelés de chez Picard", category: "Commerces" },
+    { location: "IKEA un samedi après-midi", category: "Commerces" },
+    { location: "Le marché du dimanche matin", category: "Commerces" },
+    { location: "Un vide-grenier", category: "Commerces" },
+    { location: "Une pharmacie de garde", category: "Commerces" },
+
+    { location: "La préfecture", category: "Galères administratives" },
+    { location: "Le bureau de poste", category: "Galères administratives" },
+    { location: "La salle d'attente de la CAF", category: "Galères administratives" },
+    { location: "Le commissariat", category: "Galères administratives" },
+    { location: "Le centre de contrôle technique", category: "Galères administratives" },
+
+    { location: "Un quai de gare SNCF", category: "Transports" },
+    { location: "Un avion low cost", category: "Transports" },
+    { location: "Une aire d'autoroute", category: "Transports" },
+    { location: "Le ferry pour la Corse", category: "Transports" },
+    { location: "Une télécabine en panne", category: "Transports" },
+
+    { location: "Le sommet de la tour Eiffel", category: "Monuments" },
+    { location: "Le musée du Louvre", category: "Monuments" },
+    { location: "Le château de Versailles", category: "Monuments" },
+    { location: "Le Mont-Saint-Michel", category: "Monuments" },
+    { location: "Les catacombes de Paris", category: "Monuments" },
+
+    { location: "La cantine du collège", category: "Boulot et études" },
+    { location: "Un open space", category: "Boulot et études" },
+    { location: "Un amphi de fac", category: "Boulot et études" },
+    { location: "Une caserne de pompiers", category: "Boulot et études" },
+    { location: "Le tribunal", category: "Boulot et études" },
+
+    { location: "Disneyland Paris", category: "Loisirs" },
+    { location: "Le Stade Vélodrome", category: "Loisirs" },
+    { location: "Un karaoké", category: "Loisirs" },
+    { location: "Un escape game", category: "Loisirs" },
+    { location: "La salle de sport", category: "Loisirs" },
+
+    { location: "Le tapis rouge du Festival de Cannes", category: "Fêtes et sorties" },
+    { location: "Une crémaillère dans 18 m²", category: "Fêtes et sorties" },
+    { location: "Un casino", category: "Fêtes et sorties" },
+    { location: "Une fête foraine", category: "Fêtes et sorties" },
+    { location: "Le loto de la salle des fêtes", category: "Fêtes et sorties" },
+
+    { location: "La pyramide de Khéops", category: "Autour du monde" },
+    { location: "Times Square", category: "Autour du monde" },
+    { location: "Un safari au Kenya", category: "Autour du monde" },
+    { location: "Un onsen au Japon", category: "Autour du monde" },
+    { location: "Le Vatican", category: "Autour du monde" },
+
+    { location: "La Station spatiale internationale", category: "Grand n'importe quoi" },
+    { location: "Le village des Schtroumpfs", category: "Grand n'importe quoi" },
+    { location: "Une villa de téléréalité à Dubaï", category: "Grand n'importe quoi" },
+    { location: "L'arche de Noé", category: "Grand n'importe quoi" },
+    { location: "Un bateau pirate", category: "Grand n'importe quoi" }
+  ],
+
+  likely: [
+    { prompt: "Qui est le plus susceptible d'écrire « j'arrive, je suis en bas » alors qu'il cherche encore son pantalon ?" },
+    { prompt: "Qui est le plus susceptible de pleurer devant une pub de Noël d'Intermarché ?" },
+    { prompt: "Qui est le plus susceptible de rater son train après être arrivé une heure en avance ?" },
+    { prompt: "Qui est le plus susceptible de se faire recaler à l'entrée à cause de ses claquettes ?" },
+    { prompt: "Qui est le plus susceptible de dire « juste un verre » et de rentrer avec le premier métro ?" },
+
+    { prompt: "Qui est le plus susceptible de liker par accident une photo de 2016 à trois heures du matin ?" },
+    { prompt: "Qui est le plus susceptible d'envoyer la capture d'écran à la personne dont on se moque ?" },
+    { prompt: "Qui est le plus susceptible d'avoir 14 000 mails non lus et de très bien dormir ?" },
+    { prompt: "Qui est le plus susceptible d'envoyer un vocal de huit minutes pour dire oui ?" },
+    { prompt: "Qui est le plus susceptible de commander sur Uber Eats devant un frigo plein ?" },
+
+    { prompt: "Qui est le plus susceptible de dire « j'ai pas faim » puis de vider l'assiette des autres ?" },
+    { prompt: "Qui est le plus susceptible de déclencher l'alarme incendie en faisant cuire des pâtes ?" },
+    { prompt: "Qui est le plus susceptible de débarquer à un dîner avec un paquet de chips déjà entamé ?" },
+    { prompt: "Qui est le plus susceptible de donner des leçons d'œnologie sur un vin à 2,99 € ?" },
+    { prompt: "Qui est le plus susceptible de se lever la nuit pour manger du gruyère râpé à même le sachet ?" },
+
+    { prompt: "Qui est le plus susceptible de transformer une bise en coup de boule ?" },
+    { prompt: "Qui est le plus susceptible de connaître quelqu'un depuis trois ans sans oser redemander son prénom ?" },
+    { prompt: "Qui est le plus susceptible de répondre à un coucou destiné à la personne derrière ?" },
+    { prompt: "Qui est le plus susceptible de raconter la même anecdote pour la douzième fois, avec de nouveaux détails ?" },
+    { prompt: "Qui est le plus susceptible de spoiler la fin en disant « t'inquiète, je spoile pas » ?" },
+
+    { prompt: "Qui est le plus susceptible d'adopter une chèvre sur un coup de tête ?" },
+    { prompt: "Qui est le plus susceptible d'acheter une machine à pâtes et de s'en servir une seule fois ?" },
+    { prompt: "Qui est le plus susceptible de payer les 1,99 € du faux SMS de livraison de colis ?" },
+    { prompt: "Qui est le plus susceptible de négocier vingt minutes sur Vinted pour gagner 50 centimes ?" },
+    { prompt: "Qui est le plus susceptible de payer pendant deux ans un abonnement dont il ignore l'existence ?" },
+
+    { prompt: "Qui est le plus susceptible de s'inscrire à un marathon après un seul footing ?" },
+    { prompt: "Qui est le plus susceptible de se blesser en jouant à la pétanque ?" },
+    { prompt: "Qui est le plus susceptible de tricher au Uno contre un enfant de six ans ?" },
+    { prompt: "Qui est le plus susceptible de retourner le plateau de Monopoly ?" },
+    { prompt: "Qui est le plus susceptible de tenir douze minutes en rando avant de demander si c'est encore loin ?" },
+
+    { prompt: "Qui est le plus susceptible de revenir de trois jours à Londres avec un accent ?" },
+    { prompt: "Qui est le plus susceptible de prendre un coup de soleil en Bretagne au mois de mars ?" },
+    { prompt: "Qui est le plus susceptible de se perdre dans le parking d'un centre commercial ?" },
+    { prompt: "Qui est le plus susceptible de faire une valise de 23 kilos pour deux nuits ?" },
+    { prompt: "Qui est le plus susceptible d'applaudir à l'atterrissage ?" },
+
+    { prompt: "Qui est le plus susceptible de s'autodiagnostiquer une maladie tropicale sur Doctissimo ?" },
+    { prompt: "Qui est le plus susceptible de s'endormir en réunion avec la caméra allumée ?" },
+    { prompt: "Qui est le plus susceptible d'appeler son prof ou son chef « maman » ?" },
+    { prompt: "Qui est le plus susceptible de poser un jour de congé pour finir un jeu vidéo ?" },
+    { prompt: "Qui est le plus susceptible de rédiger toute sa lettre de motivation à 23 h 58 pour minuit ?" },
+
+    { prompt: "Qui est le plus susceptible de devenir célèbre grâce à un micro-trottoir catastrophique ?" },
+    { prompt: "Qui est le plus susceptible de se couper la frange après une rupture ?" },
+    { prompt: "Qui est le plus susceptible de parler à ses plantes et de se vexer de leur silence ?" },
+    { prompt: "Qui est le plus susceptible de rejoindre une secte parce qu'il y avait un buffet ?" },
+    { prompt: "Qui est le plus susceptible d'éclater de rire pendant une minute de silence ?" }
+  ],
+
+  hottakes: [
+    { take: "La galette des rois à la frangipane est surcotée : tout le monde vient pour la fève." },
+    { take: "La coriandre a un goût de savon et ses fans sont dans le déni." },
+    { take: "L'eau gazeuse, c'est de l'eau en colère." },
+    { take: "Les raisins secs dans un plat salé sont une trahison." },
+    { take: "La bûche de Noël est un gâteau roulé avec un bon attaché de presse." },
+
+    { take: "Les huîtres, c'est boire la tasse, mais en payant." },
+    { take: "Le bout du pain mangé sur le chemin du retour est un impôt parfaitement légitime." },
+    { take: "Un burger qu'on doit manger au couteau et à la fourchette est un burger raté." },
+    { take: "Le chocolat blanc n'a rien à faire dans la famille chocolat." },
+    { take: "Les cornichons sont la vraie star du plateau de charcuterie." },
+
+    { take: "Le café gourmand est le dessert des gens qui ne savent pas choisir." },
+    { take: "Une salade composée n'est pas un repas, c'est une salle d'attente." },
+    { take: "Les frites molles du fond du sachet sont les meilleures." },
+    { take: "Mettre des glaçons dans le rosé devrait être totalement assumé." },
+    { take: "Le Kinder Bueno blanc est supérieur à l'original." },
+
+    { take: "Mettre le lait avant les céréales devrait figurer au casier judiciaire." },
+    { take: "Garder ses chaussures chez les gens est un acte de guerre." },
+    { take: "Les gens qui mettent huit alarmes devraient dormir dans une autre ville." },
+    { take: "Faire son lit le matin ne sert à rien, puisqu'on le défait le soir." },
+    { take: "Un jean peut très bien se porter dix fois avant de passer en machine." },
+
+    { take: "La chaise couverte de vêtements est un meuble de rangement à part entière." },
+    { take: "Laisser un seul carré de papier toilette sur le rouleau, c'est l'avoir terminé." },
+    { take: "Se coucher à 22 heures un samedi est le vrai luxe." },
+    { take: "Le sac plastique rempli de sacs plastiques fait partie du patrimoine national." },
+    { take: "Avoir plus de trois coussins décoratifs sur un lit relève du trouble du comportement." },
+
+    { take: "Répondre « ok. » avec un point est une déclaration d'hostilité." },
+    { take: "Appeler sans prévenir par message est une agression." },
+    { take: "Mettre le haut-parleur dans le bus devrait coûter 135 euros." },
+    { take: "Les groupes de discussion devraient s'autodétruire une semaine après l'événement." },
+    { take: "L'emoji qui pleure de rire a officiellement pris sa retraite." },
+
+    { take: "Voir un film en VF n'a rien de honteux." },
+    { take: "Les films de plus de deux heures devraient avoir un entracte pipi obligatoire." },
+    { take: "Les Bronzés font du ski mérite plus de respect que la moitié des films oscarisés." },
+    { take: "Personne n'aime vraiment le jazz d'ascenseur, pas même l'ascenseur." },
+    { take: "Le générique d'un dessin animé d'enfance vaut mieux que tout le top 50 actuel." },
+
+    { take: "Les gens qui se lèvent dès que l'avion touche le sol devraient sortir en dernier." },
+    { take: "Le ski, c'est payer très cher pour avoir froid et mal aux pieds." },
+    { take: "Visiter plus d'un musée par jour, c'est du travail non rémunéré." },
+    { take: "Un voyage organisé sur un tableur Excel est un voyage réussi." },
+    { take: "Le mois d'août à Paris est le meilleur mois de l'année." },
+
+    { take: "Diviser l'addition au centime près tue une amitié à petit feu." },
+    { take: "Arriver pile à l'heure à une soirée est plus impoli qu'arriver en retard." },
+    { take: "Les enterrements de vie de garçon et de jeune fille devraient durer deux heures, maximum." },
+    { take: "Souhaiter la bonne année après le 10 janvier devrait être interdit." },
+    { take: "Dire au revoir pendant quarante minutes dans l'entrée est le meilleur moment de la soirée." }
+  ],
+
+  bluff: [
+    { question: "Quelle est la capitale de l'Australie ?", answer: "Canberra", category: "Géographie" },
+    { question: "Quel est le plus long fleuve de France ?", answer: "La Loire", category: "Géographie" },
+    { question: "Quel pays compte le plus de fuseaux horaires, territoires d'outre-mer compris ?", answer: "La France", category: "Géographie" },
+    { question: "Quel est le plus haut sommet d'Afrique ?", answer: "Le Kilimandjaro", category: "Géographie" },
+    { question: "Dans quel océan se trouve l'île de La Réunion ?", answer: "L'océan Indien", category: "Géographie" },
+
+    { question: "En quelle année a eu lieu la prise de la Bastille ?", answer: "1789", category: "Histoire" },
+    { question: "Dans quelle ville Napoléon Bonaparte est-il né ?", answer: "Ajaccio", category: "Histoire" },
+    { question: "Quelle scientifique est la première femme entrée au Panthéon pour ses propres mérites ?", answer: "Marie Curie", category: "Histoire" },
+    { question: "Quel célèbre paquebot a coulé en avril 1912 ?", answer: "Le Titanic", category: "Histoire" },
+    { question: "En quelle année les Françaises ont-elles obtenu le droit de vote ?", answer: "1944", category: "Histoire" },
+
+    { question: "Quel métal est liquide à température ambiante et servait dans les anciens thermomètres ?", answer: "Le mercure", category: "Sciences" },
+    { question: "Quelle est la planète la plus chaude du système solaire ?", answer: "Vénus", category: "Sciences" },
+    { question: "Quel est le symbole chimique de l'or ?", answer: "Au", category: "Sciences" },
+    { question: "Combien d'os compte généralement le squelette d'un adulte ?", answer: "206", category: "Sciences" },
+    { question: "Quel organe produit l'insuline ?", answer: "Le pancréas", category: "Sciences" },
+
+    { question: "Combien de cœurs possède une pieuvre ?", answer: "Trois", category: "Animaux" },
+    { question: "Quel marsupial australien fait des crottes en forme de cube ?", answer: "Le wombat", category: "Animaux" },
+    { question: "Comment s'appelle le petit du lièvre ?", answer: "Le levraut", category: "Animaux" },
+    { question: "Quel est le seul mammifère capable de vol battu ?", answer: "La chauve-souris", category: "Animaux" },
+    { question: "De quelle couleur est la peau de l'ours polaire sous sa fourrure ?", answer: "Noire", category: "Animaux" },
+
+    { question: "Quel légume sec est la base du houmous ?", answer: "Le pois chiche", category: "Gastronomie" },
+    { question: "De quel pays vient la feta ?", answer: "La Grèce", category: "Gastronomie" },
+    { question: "Quelle épice tire-t-on des stigmates d'un crocus ?", answer: "Le safran", category: "Gastronomie" },
+    { question: "Quelle ville du Nord est célèbre pour ses bêtises, des bonbons à la menthe ?", answer: "Cambrai", category: "Gastronomie" },
+    { question: "Quel alcool trouve-t-on dans un mojito ?", answer: "Le rhum", category: "Gastronomie" },
+
+    { question: "Quel acteur incarne OSS 117 dans « Le Caire, nid d'espions » ?", answer: "Jean Dujardin", category: "Cinéma et séries" },
+    { question: "Quel est le métier d'Amélie Poulain ?", answer: "Serveuse", category: "Cinéma et séries" },
+    { question: "Qui a réalisé le premier « Jurassic Park » ?", answer: "Steven Spielberg", category: "Cinéma et séries" },
+    { question: "Dans quelle ville américaine se déroule principalement « Breaking Bad » ?", answer: "Albuquerque", category: "Cinéma et séries" },
+    { question: "De quelle couleur est la pilule choisie par Neo dans « Matrix » ?", answer: "Rouge", category: "Cinéma et séries" },
+
+    { question: "Combien de cordes possède un violon classique ?", answer: "Quatre", category: "Musique et arts" },
+    { question: "Quel compositeur français a écrit l'opéra « Carmen » ?", answer: "Georges Bizet", category: "Musique et arts" },
+    { question: "Qui a peint « La Nuit étoilée » en 1889 ?", answer: "Vincent van Gogh", category: "Musique et arts" },
+    { question: "De quel pays vient le groupe ABBA ?", answer: "La Suède", category: "Musique et arts" },
+    { question: "De quel mot le nom de scène Stromae est-il le verlan ?", answer: "Maestro", category: "Musique et arts" },
+
+    { question: "Combien de joueurs une équipe de handball aligne-t-elle sur le terrain, gardien compris ?", answer: "Sept", category: "Sport" },
+    { question: "Quelle est la distance officielle d'un marathon ?", answer: "42,195 km", category: "Sport" },
+    { question: "Quel maillot porte le meilleur grimpeur du Tour de France ?", answer: "Le maillot à pois", category: "Sport" },
+    { question: "Quel pays la France a-t-elle battu en finale de la Coupe du monde de football 2018 ?", answer: "La Croatie", category: "Sport" },
+    { question: "Dans quel sport Teddy Riner est-il champion olympique ?", answer: "Le judo", category: "Sport" },
+
+    { question: "De quelle langue vient le mot « robot » ?", answer: "Le tchèque", category: "Culture générale" },
+    { question: "Comment s'appelle le signe « & » ?", answer: "L'esperluette", category: "Culture générale" },
+    { question: "Quelle est la rue la plus chère du Monopoly français classique ?", answer: "La rue de la Paix", category: "Culture générale" },
+    { question: "Dans quel pays la marque LEGO a-t-elle été créée ?", answer: "Le Danemark", category: "Culture générale" },
+    { question: "Quel écrivain a créé Arsène Lupin ?", answer: "Maurice Leblanc", category: "Culture générale" }
+  ]
+};
